@@ -6,7 +6,7 @@
 # ---------------------------------------------------------------------------
 # Local development only. Never deployed.
 # ---------------------------------------------------------------------------
-FROM ymnik13/lara-php:8.4-dev@sha256:077f1744847a05e5a3882ac41a7e2e60239518afe721acaca90024b5e2b78e3e AS development
+FROM ymnik13/lara-php:8.5-dev@sha256:8573bb39acd849e21cfdaf596a05e8bceac62d0a5d93f6944a66898cd5f2b59d AS development
 
 WORKDIR /app
 
