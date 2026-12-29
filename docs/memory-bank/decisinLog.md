@@ -34,3 +34,23 @@
 - **Decision**: document and evolve the theme as a standalone artifact within the repository.
 - **Why**: it creates a clear extension model for future blocks and UI work.
 - **Consequences**: theme documentation should stay deeper than general project documentation.
+
+## DL-006: Immutable production images and a minimal plugin set
+- **Status**: accepted
+- **Context**: the production site was compromised in July 2026 through WordPress core 6.9.4 while PHP could rewrite the whole application.
+- **Decision**: application code is root-owned and read-only at runtime; only `uploads`, `cache` and `/tmp` are writable. `wp-optimize` and `autoptimize` are removed; WP Super Cache settings live in `config/wp-super-cache/`.
+- **Why**: a future vulnerability must not turn into persistent code execution, and fewer plugins mean fewer writable paths.
+- **Consequences**: plugins and settings of the page cache change only through the repository and a rebuild. New PHP entry points must be added to `docker/nginx/site.conf` and `config/fpm-guard.php`.
+
+## DL-007: The compromised database is never imported
+- **Status**: accepted
+- **Context**: every backup after 2026-07-23 is infected.
+- **Decision**: content returns only through `tools/content-recovery`, from a human-approved allowlist.
+- **Consequences**: users, options, menus outside the allowlist and unknown post meta are recreated by hand.
+
+## DL-008: Mandatory two-factor authentication for administrators
+- **Status**: accepted
+- **Context**: the owner asked for 2FA after the incident.
+- **Decision**: `wp-plugin/two-factor` is installed into `mu-plugins` and required by `proger-security.php`; administrators without a second factor keep only the `read` capability.
+- **Why**: a must-use plugin cannot be deactivated from the admin area or through `active_plugins`.
+- **Consequences**: TOTP and recovery codes only (no outgoing mail); a lost device is handled with `wp two-factor disable`.

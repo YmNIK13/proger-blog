@@ -87,7 +87,7 @@ Owns:
 - enqueueing `build/main.css`
 - registering `build/interactivity-nav.js`
 - reading generated asset metadata from `*.asset.php`
-- `autoptimize` exclusions for module-like assets
+- `autoptimize` exclusions for module-like assets (inert: the plugin is no longer installed)
 - removal of theme/global styles from block editor settings
 
 Important invariant:
@@ -213,7 +213,7 @@ Recommended flow:
 
 1. Create `src/blocks/<name>/`
 2. Add `block.json`
-3. Add `edit.js`
+3. Add `edit.js` and call `registerBlockType` in it
 4. Add `render.php` if the block is dynamic
 5. Add `view.js` if frontend behavior is needed
 6. Add `style.scss` and editor styles when needed
@@ -272,7 +272,7 @@ At runtime the theme depends on external services for some presentation features
 
 - **Google Fonts** for `Inter` and `JetBrains Mono`
 - **Material Symbols** for icons
-- **jsDelivr** for Prism core and Prism language modules
+Prism is not external: `webpack.config.js` copies it to `build/vendor/prism` and passes the language dependency map to `src/blocks/code/view.js`.
 
 The site still renders without them, but code highlighting and some visual polish degrade.
 

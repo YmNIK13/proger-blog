@@ -1,6 +1,7 @@
 # Active Context
 
 ## Current Focus
+- Recovery after the July 2026 compromise: clean production images are prepared, deployment and content import are pending (`docs/security/`).
 - Documentation has been reframed in English.
 - The theme is now documented as a standalone artifact that can host future custom blocks.
 - The root project README is now positioned as repository-level documentation for the personal blog.
@@ -17,7 +18,6 @@
 - Add more deep docs only if a future change introduces meaningful new complexity.
 
 ## Open Questions
-- Whether Prism should remain CDN-loaded or move into a local bundle
 - Whether the current plain-JS interaction layer should eventually migrate to WordPress Interactivity API stores
 
 ## Active Decisions

@@ -1,5 +1,3 @@
-/* eslint-env browser */
-
 const HEADER_OFFSET = 80;
 const TOC_ROOT_SELECTOR = '.toc';
 const TOC_LINK_SELECTOR = '.toc__link[data-target]';

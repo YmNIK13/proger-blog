@@ -1,31 +1,44 @@
-.db
-.git
-.github
-.idea
-.agents
-.runtime
+# Allowlist: nothing enters the build context unless it is named here. Plugins,
+# WordPress core and uploads from the host checkout can never reach an image.
+*
 
-vendor
-node_modules
-docs
-openspec
-tests
-.env
-.env.*
-!.env.example
+!composer.json
+!composer.lock
+!wp-cli.yml
 
-web/wp
+!config/
 
-web/app/cache
-web/app/debug.log
-web/app/upgrade
-web/app/upgrade-temp-backup
-web/app/uploads
-web/app/mu-plugins/bedrock-disallow-indexing
+!docker/
+docker/nginx.conf
+
+!tools/
+!tools/content-recovery/
+
+!web/
+web/*
+!web/index.php
+!web/wp-config.php
+!web/app/
+web/app/*
+!web/app/mu-plugins/
+web/app/mu-plugins/*
+!web/app/mu-plugins/bedrock-autoloader.php
+!web/app/mu-plugins/proger-security.php
+!web/app/themes/
+web/app/themes/*
+!web/app/themes/index.php
+!web/app/themes/proger-blog/
+
 web/app/themes/proger-blog/node_modules
 web/app/themes/proger-blog/build
-web/app/themes/twentytwentyfive
+web/app/themes/proger-blog/assets
 
-docker-compose.yml
-docker-compose.loc.yml
-docker-compose.prod.yml
+**/.env
+**/.env.*
+**/*.log
+**/*.sql
+**/*.gz
+**/*.zip
+**/.git
+**/.idea
+**/.DS_Store

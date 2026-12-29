@@ -22,9 +22,9 @@ The repository therefore combines:
 ## Stack
 
 - **Bedrock**
-- **WordPress** `6.9.4`
+- **WordPress** `7.2` (managed by Composer, `~7.2.0`)
 - **PHP** `>=8.4`
-- **Node.js** `>=20` for theme builds
+- **Node.js** `>=24.15` for theme builds
 - **Tailwind CSS**, **PostCSS**, `@wordpress/scripts`
 - **Pest** and **Pint**
 
@@ -95,6 +95,21 @@ The `proger-blog` theme is the main custom product artifact in this repository. 
 
 - [web/app/themes/proger-blog/README.md](web/app/themes/proger-blog/README.md)
 - [docs/technical/architecture.md](docs/technical/architecture.md)
+
+## Production And Security
+
+Production runs only from immutable Docker images (`docker-compose.prod.yml`). Core and plugins change through `composer.lock` and a rebuild, never through the admin area.
+
+- [docs/security/production-deployment.md](docs/security/production-deployment.md) — local run, clean deployment, updates, backups
+- [docs/security/hardening.md](docs/security/hardening.md) — what is restricted and where
+- [docs/security/content-recovery.md](docs/security/content-recovery.md) — controlled import from a compromised backup
+- [docs/security/rollback.md](docs/security/rollback.md) — rollback and restore
+- [docs/security/security-audit.md](docs/security/security-audit.md), [docs/security/incident-summary.md](docs/security/incident-summary.md)
+
+```bash
+bin/smoke-test.sh http://localhost:10302   # black-box security checks
+bin/check-wordpress-versions.sh            # core and plugin status on wordpress.org
+```
 
 ## Documentation
 

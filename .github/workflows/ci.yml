@@ -1,0 +1,96 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    php:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with: { persist-credentials: false }
+            - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+              with:
+                  php-version: "8.4"
+                  extensions: exif, gd, intl, mysqli
+                  coverage: none
+                  tools: composer:2.11.4
+            - run: composer validate --strict --no-check-publish
+            - run: composer install --prefer-dist --no-interaction --no-progress
+            - run: composer audit --locked
+            - run: bin/check-wordpress-versions.sh
+            - run: composer lint
+            - run: composer test
+
+    theme:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        defaults:
+            run: { working-directory: web/app/themes/proger-blog }
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with: { persist-credentials: false }
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24.24.0
+                  cache: npm
+                  cache-dependency-path: web/app/themes/proger-blog/package-lock.json
+            - run: npm ci --ignore-scripts
+            - run: npm audit --audit-level=moderate
+            - run: npm run sync:tokens:check
+            - run: npm run lint:js
+            - run: npm run lint:css
+            - run: npm run build
+
+    containers:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 25
+        env:
+            COMPOSE: docker compose --env-file .env.ci -f docker-compose.prod.yml
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with: { persist-credentials: false }
+            # Builds the synthetic backup for the recovery test.
+            - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+              with: { php-version: "8.4", extensions: gd, coverage: none }
+            - name: Generate throw-away secrets
+              run: |
+                  bin/generate-env.sh http://localhost:10301 .env.ci
+                  echo "COMPOSE_PROJECT_NAME=proger_blog_ci" >> .env.ci
+            - run: $COMPOSE --profile tools build
+            - run: $COMPOSE up -d --wait --wait-timeout 180
+            - name: Install a clean site
+              run: |
+                  openssl rand -base64 24 | $COMPOSE run --rm -T cli wp core install --url=http://localhost:10301 --title=CI \
+                      --admin_user=ci-owner --admin_email=ci@example.com --skip-email --prompt=admin_password >/dev/null
+                  $COMPOSE run --rm cli wp theme activate proger-blog
+                  $COMPOSE run --rm cli wp plugin activate --all
+                  $COMPOSE run --rm cli wp rewrite structure '/%postname%/'
+            - run: TEST_RATE_LIMIT=1 bin/smoke-test.sh http://localhost:10301
+            - name: Container isolation
+              run: tests/container-security.sh .env.ci http://localhost:10301
+            - name: Give the CI administrator a second factor
+              run: |
+                  # shellcheck disable=SC2016 # PHP variables, not shell ones
+                  $COMPOSE run --rm cli wp eval '
+                      $id = get_user_by("login", "ci-owner")->ID;
+                      Two_Factor_Totp::get_instance()->set_user_totp_key($id, Two_Factor_Totp::generate_key());
+                      Two_Factor_Core::enable_provider_for_user($id, "Two_Factor_Totp") || exit(1);'
+            - name: Image contents match upstream checksums and the build manifest
+              run: $COMPOSE run --rm cli proger-verify
+            - name: Content recovery on a synthetic compromised backup
+              run: tests/recovery/run.sh .env.ci ci-owner
+            - if: failure()
+              run: $COMPOSE logs --tail=100
+            - if: always()
+              run: $COMPOSE down --volumes

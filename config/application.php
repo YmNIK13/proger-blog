@@ -148,20 +148,26 @@ if (!defined('WP_CACHE')) {
 }
 
 // Disable the plugin and theme file editor in the admin
-Config::define('DISALLOW_FILE_EDIT', env('DISALLOW_FILE_EDIT') ?? true);
+Config::define('DISALLOW_FILE_EDIT', true);
 
-// Disable plugin and theme updates and installation from the admin
-Config::define('DISALLOW_FILE_MODS', env('DISALLOW_FILE_MODS') ?? true);
+// Disable plugin and theme updates and installation from the admin.
+// Deliberately not configurable through the environment: code changes only
+// through composer.lock and a new image.
+Config::define('DISALLOW_FILE_MODS', true);
+
+// Send authentication cookies over HTTPS only
+Config::define('FORCE_SSL_ADMIN', str_starts_with((string) env('WP_HOME'), 'https://'));
+
+// Built-in AI client and its connectors are not used by this site
+Config::define('WP_AI_SUPPORT', env('WP_AI_SUPPORT') ?? false);
 
 // Limit the number of post revisions
 Config::define('WP_POST_REVISIONS', env('WP_POST_REVISIONS') ?? true);
 
-// Disable script concatenation
-Config::define('CONCATENATE_SCRIPTS', false);
-
 /**
  * Debugging Settings
  */
+Config::define('WP_DEBUG', false);
 Config::define('WP_DEBUG_DISPLAY', false);
 Config::define('WP_DEBUG_LOG', false);
 Config::define('SCRIPT_DEBUG', false);

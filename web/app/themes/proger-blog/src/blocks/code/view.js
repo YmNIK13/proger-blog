@@ -1,50 +1,58 @@
-/* eslint-env browser */
-
-const PRISM_CDN = 'https://cdn.jsdelivr.net/npm/prismjs@1.29.0';
+// Prism ships with the theme (build/vendor/prism): no third-party origin runs
+// code on the site. The path is resolved from this script's own URL.
+const PRISM_BASE = new URL(
+	'../../vendor/prism/',
+	document.currentScript?.src ?? window.location.href
+).href;
 const CODE_BLOCK_SELECTOR = '.proger-code';
 const COPY_RESET_DELAY = 2000;
 
-const LANG_DEPS = {
-	typescript: [ 'javascript' ],
-	scss: [ 'css' ],
-	php: [ 'markup' ],
+// Language => components it needs, generated from prismjs in webpack.config.js.
+/* global PRISM_DEPENDENCIES */
+const LANG_DEPS = PRISM_DEPENDENCIES;
+
+// One promise per file: blocks initialise in parallel, and loading the core twice
+// would replace window.Prism together with the languages added to it.
+const loadedScripts = new Map();
+const loadScript = ( src ) => {
+	if ( ! loadedScripts.has( src ) ) {
+		loadedScripts.set(
+			src,
+			new Promise( ( resolve, reject ) => {
+				const s = document.createElement( 'script' );
+				s.src = src;
+				s.async = false;
+				s.onload = resolve;
+				s.onerror = reject;
+				document.head.appendChild( s );
+			} )
+		);
+	}
+	return loadedScripts.get( src );
 };
 
-const loadedLangs = new Set();
-const loadScript = ( src ) =>
-	new Promise( ( resolve, reject ) => {
-		const s = document.createElement( 'script' );
-		s.src = src;
-		s.async = false;
-		s.onload = resolve;
-		s.onerror = reject;
-		document.head.appendChild( s );
-	} );
-
 async function ensurePrism() {
-	if ( window.Prism ) {
-		return window.Prism;
+	if ( ! window.Prism ) {
+		// Blocks are highlighted one by one below, not by Prism itself.
+		window.Prism = { manual: true };
 	}
 
-	await loadScript( `${ PRISM_CDN }/prism.min.js` );
-	window.Prism.manual = true;
+	await loadScript( `${ PRISM_BASE }prism.min.js` );
 	return window.Prism;
 }
 
 async function ensureLanguage( lang ) {
-	if ( ! lang || lang === 'plaintext' || loadedLangs.has( lang ) ) {
+	if ( ! lang || lang === 'plaintext' ) {
 		return;
 	}
 
 	const Prism = await ensurePrism();
-	const deps = LANG_DEPS[ lang ] ?? [];
-	for ( const dep of deps ) {
+	for ( const dep of LANG_DEPS[ lang ] ?? [] ) {
 		await ensureLanguage( dep );
 	}
 	if ( ! Prism.languages[ lang ] ) {
-		await loadScript( `${ PRISM_CDN }/components/prism-${ lang }.min.js` );
+		await loadScript( `${ PRISM_BASE }components/prism-${ lang }.min.js` );
 	}
-	loadedLangs.add( lang );
 }
 
 async function copyText( text ) {
@@ -99,12 +107,16 @@ async function highlightBlock( root ) {
 
 	root.dataset.highlighted = 'true';
 
-	const lang = root.dataset.language ?? 'plaintext';
-	if ( lang === 'plaintext' ) {
+	const lang = ( root.dataset.language ?? 'plaintext' ).toLowerCase();
+	if ( lang === 'plaintext' || ! /^[a-z0-9-]+$/.test( lang ) ) {
 		return;
 	}
 
-	await ensureLanguage( lang );
+	try {
+		await ensureLanguage( lang );
+	} catch {
+		return; // Unknown language: the code stays readable without colours.
+	}
 
 	const codeElement = root.querySelector( 'code' );
 	if ( codeElement && window.Prism?.languages?.[ lang ] ) {
@@ -135,7 +147,7 @@ function bindCodeBlock( root ) {
 			try {
 				await copyText( code );
 				setCopyState( copyButton, successLabel, 'is-copied' );
-			} catch ( _error ) {
+			} catch {
 				setCopyState( copyButton, errorLabel, 'is-error' );
 			}
 		} );
