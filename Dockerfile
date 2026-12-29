@@ -172,7 +172,7 @@ RUN set -eux; \
 # ---------------------------------------------------------------------------
 # Production Nginx (unprivileged, listens on 8080)
 # ---------------------------------------------------------------------------
-FROM nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce AS nginx-production
+FROM nginx:1.31.0-alpine@sha256:2f07d83bf561b506400dc183b1b2003803e39efbd22451f848adaba14d28c7c7 AS nginx-production
 
 RUN rm -rf /etc/nginx/conf.d /usr/share/nginx/html
 COPY docker/nginx/ /etc/nginx/
