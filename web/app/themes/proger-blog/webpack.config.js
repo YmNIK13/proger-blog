@@ -1,5 +1,7 @@
 const path = require('path');
+const CopyWebpackPlugin = require('copy-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+const { DefinePlugin } = require('webpack');
 const defaultConfig = require('@wordpress/scripts/config/webpack.config');
 
 // @wordpress/scripts auto-discovers src/**/block.json entries (editorScript
@@ -21,6 +23,24 @@ const plugins = (defaultConfig.plugins || []).map((plugin) => {
 	}
 	return plugin;
 });
+
+// Self-hosted Prism: core plus every language component, loaded on demand by
+// src/blocks/code/view.js.
+const prismDependencies = Object.fromEntries(
+	Object.entries(require('prismjs/components.json').languages)
+		.filter(([, language]) => language.require)
+		.map(([name, language]) => [name, [language.require].flat()])
+);
+const prismRoot = path.dirname(require.resolve('prismjs/package.json'));
+plugins.push(
+	new DefinePlugin({ PRISM_DEPENDENCIES: JSON.stringify(prismDependencies) }),
+	new CopyWebpackPlugin({
+		patterns: [
+			{ from: path.join(prismRoot, 'prism.js'), to: 'vendor/prism/prism.min.js' },
+			{ from: 'prism-*.min.js', context: path.join(prismRoot, 'components'), to: 'vendor/prism/components/' },
+		],
+	})
+);
 
 module.exports = {
 	...defaultConfig,

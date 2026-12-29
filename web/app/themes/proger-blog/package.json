@@ -14,30 +14,34 @@
 		"format": "wp-scripts format src"
 	},
 	"devDependencies": {
-		"@tailwindcss/forms": "^0.5.7",
-		"@tailwindcss/typography": "^0.5.10",
-		"@wordpress/scripts": "^30.0.0",
-		"autoprefixer": "^10.4.17",
-		"postcss": "^8.4.35",
-		"sass": "^1.77.0",
-		"sass-loader": "^14.0.0",
-		"stylelint": "^16.0.0",
-		"stylelint-config-standard-scss": "^13.0.0",
-		"stylelint-scss": "^6.0.0",
-		"tailwindcss": "^3.4.1"
+		"@tailwindcss/forms": "^0.5.11",
+		"@tailwindcss/typography": "^0.5.20",
+		"@wordpress/scripts": "^38.0.1",
+		"autoprefixer": "^10.7.1",
+		"postcss": "^8.5.35",
+		"sass": "^1.109.0",
+		"sass-loader": "^16.0.3",
+		"stylelint": "^18.3.0",
+		"stylelint-config-standard-scss": "^18.0.0",
+		"stylelint-scss": "^7.6.1",
+		"tailwindcss": "^3.4.19"
 	},
 	"dependencies": {
-		"@wordpress/interactivity": "^6.0.0",
-		"prismjs": "^1.29.0"
+		"prismjs": "^1.30.0"
 	},
 	"overrides": {
-		"@tootallnate/once": "^3.0.1",
-		"minimatch": "^9.0.7",
-		"serialize-javascript": "^7.0.5",
-		"copy-webpack-plugin": "^12.0.2",
-		"webpack-dev-server": "^5.2.1"
+		"markdownlint-cli": "^0.50.1",
+		"katex": "^0.19.4",
+		"smol-toml": "^1.9.1",
+		"@tailwindcss/typography": {
+			"postcss-selector-parser": "^7.2.1"
+		},
+		"css-what": "^8.1.0",
+		"css-select": "^7.0.0",
+		"domutils": "^4.0.3",
+		"svgo": "^4.0.0"
 	},
 	"engines": {
-		"node": ">=20"
+		"node": ">=24.15.0"
 	}
 }

@@ -2,7 +2,7 @@
 
 ## Stack
 - PHP `>=8.4`
-- WordPress `6.9.4`
+- WordPress `7.2`
 - Bedrock
 - WP-CLI
 - `@wordpress/scripts`
@@ -37,9 +37,10 @@
 ## Constraints
 - the theme requires compiled `build/` assets
 - `theme.json` and `src/styles/tokens-root.css` are generated from tokens
-- runtime presentation depends partly on external services for fonts and Prism highlighting
+- runtime presentation depends on Google Fonts; Prism is self-hosted in `build/vendor/prism`
 
 ## Integrations
-- installed plugins include `autoptimize`, `cyrlitera`, `wordpress-seo`, `wp-optimize`, and `wp-super-cache`
-- theme code explicitly integrates with `autoptimize` exclusions
+- installed plugins: `cyrlitera`, `wordpress-seo`, `wp-super-cache`, and `two-factor` as a must-use plugin
+- `autoptimize` and `wp-optimize` were removed as redundant (DL-006); the theme keeps an inert `autoptimize` exclusion filter
+- production: `docker-compose.prod.yml`, hardening described in `docs/security/hardening.md`
 - design tokens originate from a Stitch export workflow at development time

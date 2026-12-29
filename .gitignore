@@ -46,3 +46,11 @@ wp-cli.local.yml
 
 .db
 docker-compose.yml
+
+# Backups, dumps and recovery input: may contain compromised data
+/backups
+/recovery
+*.sql
+*.sql.gz
+
+docs/security/

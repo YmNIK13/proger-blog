@@ -1,0 +1,36 @@
+name: Dependency security
+
+# Runs even when nobody pushes: advisories appear between commits.
+on:
+    schedule:
+        - cron: "17 5 * * *"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    advisories:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with: { persist-credentials: false }
+            - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+              with:
+                  php-version: "8.4"
+                  coverage: none
+                  tools: composer:2.11.4
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with: { node-version: 24.24.0 }
+            # Core and plugins: composer audit has no data about them.
+            - name: WordPress core and plugins
+              if: always()
+              run: bin/check-wordpress-versions.sh
+            - name: Composer packages
+              if: always()
+              run: composer audit --locked
+            - name: npm packages
+              if: always()
+              working-directory: web/app/themes/proger-blog
+              run: npm audit --package-lock-only --audit-level=moderate

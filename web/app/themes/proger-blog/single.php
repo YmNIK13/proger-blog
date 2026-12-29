@@ -43,10 +43,10 @@ get_header(); ?>
 							<a class="hover:text-primary-container transition-colors" href="<?php echo esc_url(get_term_link($cat)); ?>"><?php echo esc_html($cat->name); ?></a>
 							<?php echo proger_blog_icon('chevron_right', 'text-[16px]'); ?>
 						<?php endif; ?>
-						<span class="text-slate-900 font-semibold"><?php the_title(); ?></span>
+						<span class="text-slate-900 font-semibold"><?php echo wp_kses_post(get_the_title()); ?></span>
 					</nav>
 
-					<h1 class="text-[1.85rem] sm:text-[2.2rem] md:text-[2.75rem] xl:text-[3.5rem] leading-[1.1] font-headline font-extrabold tracking-[-0.02em] text-slate-950 mb-6"><?php the_title(); ?></h1>
+					<h1 class="text-[1.85rem] sm:text-[2.2rem] md:text-[2.75rem] xl:text-[3.5rem] leading-[1.1] font-headline font-extrabold tracking-[-0.02em] text-slate-950 mb-6"><?php echo wp_kses_post(get_the_title()); ?></h1>
 
 					<div class="flex items-center justify-between border-b border-slate-300/70 pb-8 flex-wrap gap-4">
 						<div class="flex items-center gap-4">
@@ -59,7 +59,7 @@ get_header(); ?>
 									$word_count = str_word_count(wp_strip_all_tags(get_the_content()));
 									$minutes    = max(1, (int) round($word_count / 200));
 									?>
-									• <?php printf(esc_html(_n('%d min read', '%d min read', $minutes, 'proger-blog')), $minutes); ?>
+									• <?php printf(esc_html(_n('%d min read', '%d min read', $minutes, 'proger-blog')), (int) $minutes); ?>
 								</p>
 							</div>
 						</div>

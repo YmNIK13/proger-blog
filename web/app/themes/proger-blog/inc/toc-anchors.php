@@ -91,6 +91,28 @@ function inject_ids(string $content): string {
 	) ?? $content;
 }
 
+/**
+ * Render a post's content for heading extraction.
+ *
+ * Rendering the content renders the TOC block again when an author inserted it
+ * into the article itself; without the guard that recursion never ends.
+ *
+ * @return string|null Null while a render is already in progress.
+ */
+function render_post_content(\WP_Post $post): ?string {
+	static $rendering = false;
+	if ($rendering) {
+		return null;
+	}
+
+	$rendering = true;
+	try {
+		return (string) apply_filters('the_content', $post->post_content);
+	} finally {
+		$rendering = false;
+	}
+}
+
 if (function_exists('add_filter')) {
 	add_filter('the_content', __NAMESPACE__ . '\\inject_ids', 9);
 }

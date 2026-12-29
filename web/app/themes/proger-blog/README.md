@@ -69,7 +69,7 @@ If you want to add a new custom block, follow the existing block pattern:
 
 1. Create `src/blocks/<name>/`
 2. Add `block.json`
-3. Add `edit.js`
+3. Add `edit.js` and call `registerBlockType` in it
 4. Add `render.php` for dynamic rendering if needed
 5. Add `view.js` for frontend behavior if needed
 6. Add `style.scss` and editor styles when needed
@@ -85,7 +85,7 @@ Use the existing `code` and `toc` blocks as the reference pattern.
 - custom blocks are registered from `build/blocks/*`, not directly from `src/blocks/*`
 - the theme requires `build/` artifacts to run correctly
 - the block editor intentionally does not load full theme/global styles
-- code highlighting currently lazy-loads Prism from `jsDelivr`
+- code highlighting lazy-loads self-hosted Prism from `build/vendor/prism`
 
 ## Further Reading
 

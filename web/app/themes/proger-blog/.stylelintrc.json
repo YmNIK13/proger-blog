@@ -1,9 +1,12 @@
 {
 	"extends": ["stylelint-config-standard-scss"],
+	"ignoreFiles": ["src/styles/tokens-root.css"],
 	"plugins": ["stylelint-scss"],
 	"rules": {
 		"selector-class-pattern": null,
 		"no-descending-specificity": null,
+		"media-feature-range-notation": "prefix",
+		"selector-not-notation": null,
 		"scss/at-rule-no-unknown": [true, {
 			"ignoreAtRules": ["tailwind", "apply", "variants", "responsive", "screen", "layer", "config"]
 		}],

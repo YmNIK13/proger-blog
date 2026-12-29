@@ -18,8 +18,8 @@
 
 ## Constraints
 - PHP `>=8.4`
-- WordPress `6.9.4`
-- Node.js `>=20` for theme builds
+- WordPress `7.2`, updated only through Composer
+- Node.js `>=24.15` for theme builds
 - `theme.json` and `src/styles/tokens-root.css` are generated from `src/tokens/design-tokens.json`
 - the theme depends on built artifacts under `web/app/themes/proger-blog/build/`
 

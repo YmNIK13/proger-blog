@@ -12,7 +12,6 @@ namespace ProgerBlog\Customizer;
 const ALLOWED_IMAGE_MIMES = [
 	'image/png',
 	'image/jpeg',
-	'image/svg+xml',
 	'image/webp',
 ];
 

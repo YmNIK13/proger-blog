@@ -3,7 +3,9 @@
   "exclude": [
     "web/wp",
     "web/app/mu-plugins/bedrock-disallow-indexing",
+    "web/app/mu-plugins/two-factor",
     "web/app/plugins",
+    "web/app/themes/proger-blog",
     "web/app/themes/twentytwentyfive"
   ]
 }

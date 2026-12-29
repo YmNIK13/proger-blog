@@ -20,17 +20,17 @@ if (! get_theme_mod('proger_enable_toc', true)) {
 	return;
 }
 
-if (! is_singular() || ! in_the_loop()) {
-	$post = get_post();
-} else {
-	$post = get_post();
-}
+$post = get_post();
 
 if (! $post instanceof WP_Post) {
 	return;
 }
 
-$raw_content = apply_filters('the_content', $post->post_content);
+$raw_content = \ProgerBlog\Toc\render_post_content($post);
+if (null === $raw_content) {
+	return;
+}
+
 $max_level   = isset($attributes['maxLevel']) ? (int) $attributes['maxLevel'] : 4;
 $max_level   = max(1, min(6, $max_level));
 $title       = isset($attributes['title']) && $attributes['title'] !== ''
@@ -103,12 +103,14 @@ foreach ($headings as $h) {
 	];
 }
 
+// JSON_HEX_TAG / JSON_HEX_AMP: a title such as "</script>" must not be able to
+// close the surrounding script element.
 $json_ld = wp_json_encode([
 	'@context'        => 'https://schema.org',
 	'@type'           => 'TableOfContents',
 	'name'            => $title,
 	'itemListElement' => $items_ld,
-], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
 
 static $toc_ld_emitted = false;
 

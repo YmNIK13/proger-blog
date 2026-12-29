@@ -25,6 +25,8 @@ add_action('wp_enqueue_scripts', static function (): void {
 		return;
 	}
 
-	$css = sprintf(':root{--proger-body-bg-image:url("%s");}', esc_url($bg));
+	// esc_url_raw() already dropped quotes, angle brackets and backslashes, so the
+	// value cannot leave the CSS string. esc_url() would add HTML entities.
+	$css = sprintf(':root{--proger-body-bg-image:url("%s");}', $bg);
 	wp_add_inline_style('proger-blog-main', $css);
 }, 30);

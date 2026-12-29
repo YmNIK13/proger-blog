@@ -20,6 +20,8 @@
 - block source changes flow from `src/blocks/*` to `build/blocks/*`
 
 ## Invariants
+- in production PHP can write only to `web/app/uploads`, `web/app/cache` and `/tmp`
+- `web/app/mu-plugins/proger-security.php` must be present in every image (the build and the entrypoint check it)
 - custom blocks are registered from `build/blocks/*`
 - token-driven files are generated, not hand-maintained
 - the block editor intentionally does not load the full frontend theme style layer
