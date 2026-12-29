@@ -64,7 +64,7 @@ RUN npm run build
 # ---------------------------------------------------------------------------
 # PHP extensions are compiled in a throw-away stage: no compiler at runtime.
 # ---------------------------------------------------------------------------
-FROM php:8.4.29-fpm-trixie@sha256:5361cdab417e1b2b01e23634a5e093b12ad3a8c1fbcac4ee9e0e954fad2ba5d7 AS php-extensions
+FROM php:8.6.1-fpm-trixie@sha256:cc26e15a96c62e9851b836c8f4ebf275092f6c0ae7205b0b768dbb281396b7e7 AS php-extensions
 
 RUN set -eux; \
     apt-get update; \
@@ -78,7 +78,7 @@ RUN set -eux; \
 # ---------------------------------------------------------------------------
 # Production PHP-FPM
 # ---------------------------------------------------------------------------
-FROM php:8.4.29-fpm-trixie@sha256:5361cdab417e1b2b01e23634a5e093b12ad3a8c1fbcac4ee9e0e954fad2ba5d7 AS production
+FROM php:8.6.1-fpm-trixie@sha256:cc26e15a96c62e9851b836c8f4ebf275092f6c0ae7205b0b768dbb281396b7e7 AS production
 
 RUN set -eux; \
     apt-get update; \
